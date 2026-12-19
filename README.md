@@ -1,8 +1,8 @@
 # 本の評価から映画を薦める AI エージェント
 
-Microsoft Foundry の Hosted Agent を使った映画推薦のサンプルです。読者 ID を伝えると、本の評価履歴をもとに映画を薦めます。「1本目はもう観ました」と続けると、直前の回答からその作品を特定し、候補から除いて再推薦します。
+Microsoft Foundry の Hosted Agent を使った **クロスドメイン推薦** のサンプルです。Playground で読者 ID を伝えると、映画の評価履歴がなくても、その読者が本に付けた評価をもとに映画を薦めます。
 
-Foundry Models の LLM が会話から推薦条件を読み取ります。[Freehand](https://github.com/microsoft/FreeHand) は MCP 経由で [推薦モデル DUPGT-CDR](https://github.com/isdlyusukeshimizu/DUPGT-CDR) を呼び出し、映画ごとの予測評価を取得します。
+「1本目はもう観ました」と続けると、Foundry Models の LLM が直前の回答から作品名を特定します。[Freehand](https://github.com/microsoft/FreeHand) は MCP 経由で [推薦モデル DUPGT-CDR](https://github.com/isdlyusukeshimizu/DUPGT-CDR) を呼び出し、その作品を除いたランキングと映画ごとの予測評価を取得します。
 
 ![Playground からの依頼を Foundry Agent Service が受け取り、Hosted Agent 内の Python アプリが会話を Freehand に渡す。Freehand は Foundry Models の LLM とやり取りし、MCP サーバー経由で DUPGT-CDR を呼び出す](docs/images/00-architecture.png)
 
