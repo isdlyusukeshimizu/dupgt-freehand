@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: dupgt-freehand-hosted
+requiredVersions:
+  azd: ">=1.37.0"
+  extensions:
+    azure.ai.agents: ">=1.4.0"
+    azure.ai.projects: ">=1.1.4"
+
+# azure.ai.projects supplies the templates for a clean checkout. Without
+# this setting azd defaults to Bicep and looks for infra/main.bicep.
+infra:
+  provider: microsoft.foundry
+
+services:
+  ai-project:
+    host: azure.ai.project
+    # No endpoint here. Provision a new Foundry project in an isolated azd environment.
+    deployments:
+      - name: gpt-5.4-mini
+        model:
+          format: OpenAI
+          name: gpt-5.4-mini
+          version: "2026-03-17"
+        sku:
+          name: GlobalStandard
+          capacity: 10
+
+  dupgt-freehand:
+    host: azure.ai.agent
+    project: .
+    language: docker
+    uses:
+      - ai-project
+    kind: hosted
+    name: dupgt-freehand
+    description: Freehand agent for Books-to-Movies recommendations with DUPGT-CDR.
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    env:
+      DUPGT_MODEL_DEPLOYMENT: gpt-5.4-mini
+      PYTHONNOUSERSITE: "1"
+    startupCommand: /opt/venv/bin/python -m hosted.app
+    docker:
+      path: ./Dockerfile
+      context: .
+      platform: linux/amd64
+      remoteBuild: false
+    container:
+      resources:
+        cpu: "1.0"
+        memory: 2Gi

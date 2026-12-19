@@ -1,0 +1,95 @@
+{
+  "bundle": "synthetic-demo",
+  "books": [
+    {
+      "id": "b01",
+      "index": 1,
+      "title": "環の惑星航路"
+    },
+    {
+      "id": "b02",
+      "index": 2,
+      "title": "星図を継ぐひと"
+    },
+    {
+      "id": "b03",
+      "index": 3,
+      "title": "古書店の午後"
+    },
+    {
+      "id": "b04",
+      "index": 4,
+      "title": "港町の食卓"
+    }
+  ],
+  "movies": [
+    {
+      "id": "m01",
+      "index": 5,
+      "title": "第七軌道の夜明け"
+    },
+    {
+      "id": "m02",
+      "index": 6,
+      "title": "深宇宙の郵便船"
+    },
+    {
+      "id": "m03",
+      "index": 7,
+      "title": "灯台通りの台所"
+    },
+    {
+      "id": "m04",
+      "index": 8,
+      "title": "日曜だけの喫茶店"
+    }
+  ],
+  "users": [
+    {
+      "id": "reader-01",
+      "index": 0,
+      "label": "読者A",
+      "history": [
+        {
+          "book_id": "b01",
+          "rating": 5
+        },
+        {
+          "book_id": "b02",
+          "rating": 4
+        },
+        {
+          "book_id": "b03",
+          "rating": 1
+        },
+        {
+          "book_id": "b04",
+          "rating": 2
+        }
+      ]
+    },
+    {
+      "id": "reader-02",
+      "index": 1,
+      "label": "読者B",
+      "history": [
+        {
+          "book_id": "b01",
+          "rating": 1
+        },
+        {
+          "book_id": "b02",
+          "rating": 2
+        },
+        {
+          "book_id": "b03",
+          "rating": 5
+        },
+        {
+          "book_id": "b04",
+          "rating": 4
+        }
+      ]
+    }
+  ]
+}

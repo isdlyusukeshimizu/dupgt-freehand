@@ -1,0 +1,27 @@
+{
+  "description": "Original PyTorch model in eval mode, stage test_meta. Fictional data.",
+  "upstream_models_commit": "acb1afb46329595e1c863d6afb046dae6f763ae6",
+  "upstream_models_sha256": "22f230de6ddf95a1267a7de437daca2c24ca9ed4b72b959fc5e59010fdcdd5b8",
+  "torch_version": "2.15.0+cpu",
+  "seed": 17,
+  "probes": [
+    {
+      "reader_id": "reader-01",
+      "raw_by_movie": {
+        "m01": 4.985777854919434,
+        "m02": 3.9808504581451416,
+        "m03": 0.988055944442749,
+        "m04": 1.9829010963439941
+      }
+    },
+    {
+      "reader_id": "reader-02",
+      "raw_by_movie": {
+        "m01": 0.9732874631881714,
+        "m02": 1.9737181663513184,
+        "m03": 4.962471008300781,
+        "m04": 3.9674267768859863
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dupgt-cdr-agent"
+version = "0.1.0"
+description = "A local MCP server for Books to Movies inference using DUPGT-CDR"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "mcp>=1.20,<2", "pydantic>=2.7,<3"]
+
+[project.scripts]
+dupgt-agent = "dupgt_agent.server:main"
+
+[tool.setuptools.packages.find]
+include = ["dupgt_agent*"]

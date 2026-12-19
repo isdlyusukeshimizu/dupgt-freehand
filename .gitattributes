@@ -1,0 +1,8 @@
+*.npz binary
+*.whl binary
+*.py text eol=lf
+recommend text eol=lf
+Dockerfile text eol=lf
+requirements.lock text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
