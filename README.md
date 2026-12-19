@@ -8,7 +8,7 @@
 
 - Git、Bash、Python 3.10 以上。検証環境は Windows の WSL 2（Ubuntu）です。
 - Docker Desktop（Buildx 同梱）など、作業するターミナルから `docker buildx` が使え、`linux/amd64` のイメージをビルド・実行できる環境。
-- Azure CLI 2.80 以上、Azure Developer CLI（azd）1.37 以上、azd 拡張の `azure.ai.agents` 1.4.0 以上と `azure.ai.projects` 1.1.4 以上。拡張が未導入の場合は `azd ext install microsoft.foundry` を実行します。
+- Azure CLI 2.80 以上、Azure Developer CLI（azd）1.37 以上、azd 拡張の `azure.ai.agents` 1.4.0 以上と `azure.ai.projects` 1.1.4 以上。
 - Azure パブリッククラウドのサブスクリプション。East US 2 で Hosted Agent と `gpt-5.4-mini`（Global Standard、容量 10）を利用でき、リソースグループの新規作成、リソースのデプロイ、対象リソースへのロール割り当てができること。Contributor 単独ではロールを割り当てられません。[Hosted Agent に必要な権限](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions)
 
 > Azure のリソース、推論、ログの保管などに料金が発生します。Freehand はシェルコマンドを実行するため、信頼できる利用者だけがアクセスできる検証環境でお試しください。
@@ -20,13 +20,27 @@ git clone https://github.com/isdlyusukeshimizu/dupgt-freehand.git
 cd dupgt-freehand
 ```
 
-手元の Docker で推薦と再推薦だけを試すには、`python3 rebuild.py local` を実行します。初回はパッケージをダウンロードします。Azure へのログインは不要です。
+以降のコマンドは、取得した `dupgt-freehand` ディレクトリで実行してください。
+
+### 手元の Docker で推薦と再推薦を試す（任意）
+
+```bash
+python3 rebuild.py local
+```
+
+初回はパッケージをダウンロードします。Azure へのログインは不要です。手順 6 の `up` でも同じテストを行うため、デプロイまで進める場合は省略できます。
 
 ## Azure にデプロイする
 
-### 1. Azure CLI（`az`）でログインする
+### azd の Foundry 拡張をインストールする（未導入の場合のみ）
 
-このサンプルでは、Azure CLI（`az`）でデプロイ先を選び、Azure Developer CLI（`azd`）でリソースの作成とデプロイを行います。**どちらも同じ Azure アカウントでログインしてください。**
+```bash
+azd ext install microsoft.foundry
+```
+
+「必要なもの」に記載した `azure.ai.agents` と `azure.ai.projects` が導入済みなら、手順 1 に進んでください。
+
+### 1. Azure CLI（`az`）でログインしてサブスクリプションを選ぶ
 
 ```bash
 az login
@@ -36,27 +50,27 @@ az login
 
 <img src="docs/images/01-az-account.png" width="280" alt="az login で開く Microsoft Azure のアカウント選択画面">
 
-### 2. ターミナルでサブスクリプションを選ぶ
-
-一覧が表示されたら、`*` が付いた行を確認します。そのサブスクリプションを使う場合は **Enter** を押します。別のものを使う場合は、左端の番号を入力して **Enter** を押してください。
+ターミナルに一覧が表示されたら、`*` が付いたサブスクリプションを使う場合はそのまま **Enter** を押します。別のものを使う場合は、左端の番号を入力して **Enter** を押してください。
 
 ![サブスクリプションの選択画面。例では 1 番に既定の選択を示すアスタリスクが付いている](docs/images/02-az-subscription.png)
 
-選択済みなら手順 3 に進みます。選択先を変更する場合だけ、次の `<使用するサブスクリプション ID>` を実際の ID に置き換えて実行してください。
+### 2. サブスクリプションを変更する（手順 1 で選択済みなら不要）
 
 ```bash
 az account set --subscription "<使用するサブスクリプション ID>"
 ```
 
-### 3. Azure Developer CLI（`azd`）でログインする
+`<使用するサブスクリプション ID>` を実際の ID に置き換えると、Azure CLI の操作対象が切り替わります。
 
-`az` で選んだサブスクリプションのテナント ID を使って、`azd` にもログインします。
+### 3. Azure Developer CLI（`azd`）でログインする
 
 ```bash
 azd auth login --tenant-id "$(az account show --query tenantId -o tsv)"
 ```
 
-ここで再び「Pick an account」が表示されても正常です。今度は `azd` のログイン画面です。**手順 1 と同じアカウント**を選びます。
+デプロイには Azure Developer CLI（`azd`）を使います。このコマンドは、Azure CLI（`az`）で選んだサブスクリプションのテナント ID を取得し、`azd` に渡します。
+
+ここで再び「Pick an account」が表示されても正常です。**手順 1 と同じアカウント**を選びます。
 
 <img src="docs/images/03-azd-account.png" width="280" alt="azd auth login で再び表示されるアカウント選択画面">
 
@@ -64,26 +78,61 @@ azd auth login --tenant-id "$(az account show --query tenantId -o tsv)"
 
 ![azd のログイン成功を示す Logged in to Azure as の表示例](docs/images/04-azd-signed-in.png)
 
-### 4. デプロイして動作を確認する
+<a name="4-デプロイして動作を確認する"></a>
 
-次のコマンドは上から順に、結果を確認しながら実行してください。
+### 4. デプロイの前提条件を確認する
 
-| コマンド | 確認すること |
-|---|---|
-| `python3 rebuild.py check` | Docker、CLI、認証、主な権限とクォータを調べます。未確認の項目は Azure 側で確認してください。 |
-| `python3 rebuild.py preview` | 作成予定のリソースとサブスクリプションを確認します。Azure リソースは作成されません。 |
-| `python3 rebuild.py up` | ローカルで推薦をテストします。作成先を確認し、`deploy` と入力すると Foundry プロジェクト、モデル、Azure Container Registry（ACR）、監視リソースを新規作成し、エージェントをデプロイします。 |
-| `python3 rebuild.py verify` | エージェントが `active` になったら実行します。Azure にテスト用の会話が保存され、2回の回答で作品順と予測評価が一致すると `PASS` が表示されます。 |
+```bash
+python3 rebuild.py check
+```
 
-`up` は基盤の作成後、実行者とプロジェクトのマネージド ID の Foundry・ACR 権限を確認します。不足分の追加を求められた場合は、対象と範囲を確認し、許可する場合のみ `grant` と入力します。権限を判定できない場合、スクリプトは追加付与を見送ります。
+Docker、各 CLI のバージョン、ログイン状態、主な権限とクォータを確認します。`[未確認]` の項目があれば、表示された案内に沿って確認してください。
+
+### 5. 作成予定のリソースを確認する
+
+```bash
+python3 rebuild.py preview
+```
+
+対象のサブスクリプションと作成予定のリソースを確認します。この時点では Azure リソースは作成されません。
+
+### 6. Hosted Agent をデプロイする（Azure の利用料が発生します）
+
+```bash
+python3 rebuild.py up
+```
+
+作成予定のリソースが表示され、手元の Docker で推薦と再推薦のテストが実行されます。テストが `PASS` になったら、サブスクリプションと変更内容を確認します。
+
+確認メッセージが表示されたら、**`deploy` と入力して Enter を押す**と、Azure リソースの作成が始まります。
+
+`up` は Foundry プロジェクト、モデルのデプロイ、Azure Container Registry（ACR）、監視リソースを作成します。
+
+エージェントのデプロイ前に、実行者とプロジェクトのマネージド ID が Foundry と ACR にアクセスできるか確認します。不足分の追加を求められた場合は、対象と範囲を確認し、許可する場合のみ `grant` と入力します。権限を判定できない場合、スクリプトは追加付与を見送ります。
+
+### 7. エージェントが `active` になったら動作を確認する
+
+```bash
+python3 rebuild.py verify
+```
+
+エージェントに映画の推薦と再推薦を依頼します。2回の回答で作品の順位と予測評価が期待どおりなら `PASS` と表示されます。テスト用の会話は Azure に保存され、推論料が発生します。
 
 ## Playground で試す
 
-`up` の最後に表示される Playground URL を開き、同じ会話で次の2件を順に送ります。
+`up` の最後に表示される Playground URL を開き、同じ会話で次のメッセージを順に送ります。
 
-> reader-01 です。これまで読んだ本の評価をもとに、映画を2本、予測評価と一緒に薦めてください。
+### 映画を2本推薦してもらう
 
-> 1本目はもう観ました。それを除いて、もう一度2本薦めてください。
+```text
+reader-01 です。これまで読んだ本の評価をもとに、映画を2本、予測評価と一緒に薦めてください。
+```
+
+### 1本目を除いて再推薦してもらう
+
+```text
+1本目はもう観ました。それを除いて、もう一度2本薦めてください。
+```
 
 | 回答 | 1位 | 2位 |
 |---|---|---|
@@ -94,4 +143,18 @@ Log stream の `[DUPGT]` に `exclude=m01 ranked=m02,m04` があれば、1本目
 
 ## 検証を終えたら
 
-途中で失敗した場合もリソースが残ることがあります。同じディレクトリで `azd env list` を実行し、今回の環境を確認します。削除してよい場合のみ `azd down` を実行し、確認画面で対象を照合してください。
+### 削除対象の環境を確認する
+
+```bash
+azd env list
+```
+
+デプロイが途中で失敗した場合も、リソースが残ることがあります。現在選択されている環境が今回の検証用環境か確認してください。
+
+### 検証用リソースを削除する（不要になった場合のみ）
+
+```bash
+azd down
+```
+
+確認画面で削除対象を照合し、今回の検証用リソースだけが表示されている場合に削除を確定してください。
