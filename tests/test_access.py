@@ -2,7 +2,7 @@
 
 import io
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -146,10 +146,28 @@ class Access(unittest.TestCase):
         a.ensure_access(ENV, SUB)
         self.assertFalse(self.sent)
 
-    def test_read_error(self):
-        with patch.object(a, "_read", side_effect=a.Unknown):
+    def test_inconclusive_lookup_skips_grant_silently(self):
+        with (
+            patch.object(a, "_read", side_effect=a.Unknown),
+            patch("builtins.input") as prompt,
+            redirect_stdout(io.StringIO()) as out,
+            redirect_stderr(io.StringIO()) as err,
+        ):
             a.ensure_access(ENV, SUB)
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(err.getvalue(), "")
+        prompt.assert_not_called()
         self.assertFalse(self.sent)
+
+    def test_denied_grant_still_fails(self):
+        self.prepare()
+        self.responses.append([])
+        denied = SimpleNamespace(returncode=1, stderr="AuthorizationFailed")
+        with (
+            patch.object(a, "_cli", return_value=denied),
+            self.assertRaisesRegex(RuntimeError, "ロールを付与できません"),
+        ):
+            a.ensure_access(ENV, SUB)
 
     def test_uncertain_write_stops_before_deploy(self):
         self.prepare()

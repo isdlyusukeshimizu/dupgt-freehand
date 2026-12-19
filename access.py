@@ -267,7 +267,7 @@ def ensure_access(env_name: str, subscription: str) -> None:
         if targets != _targets(env_name, subscription):
             raise RuntimeError("対象が変わったため停止しました。")
     except (Unknown, KeyError, AttributeError, TypeError, ValueError):
-        print("権限の確認が不完全です。追加付与を見送り、azd の確認に進みます。")
+        # This lookup is advisory. Skip grants and let azd report deployment errors.
         return
     for need in pending:
         try:

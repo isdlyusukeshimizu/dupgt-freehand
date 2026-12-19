@@ -143,12 +143,13 @@ python3 rebuild.py up
 
 </details>
 
-リソースの作成後、[access.py](access.py) が実行者と Foundry プロジェクトのマネージド ID について、Foundry と Azure Container Registry（ACR）のロール割り当てを確認します。
+リソースの作成後、[access.py](access.py) が Foundry と Azure Container Registry（ACR）のロール割り当てを確認します。確認対象は、実行者と Foundry プロジェクトのマネージド ID です。
 
-- **`grant` の入力を求められた場合**は、対象の ID、ロール、適用範囲を確認します。追加を許可する場合は `grant` と入力し、追加せずに進む場合は空欄のまま **Enter** を押します。
-- **「権限の確認が不完全です」と表示された場合**は、スクリプトがロールの追加を見送り、`azd deploy` に進みます。この表示だけでは権限不足とは判断できません。続くデプロイの結果を確認してください。
+**`grant` の入力を求められた場合**は、対象の ID、ロール、適用範囲を確認してください。追加を許可する場合は `grant` と入力し、追加せずに進む場合は空欄のまま **Enter** を押します。
 
-![権限の確認が不完全ですと表示された後、azd deploy で dupgt-freehand が Done になった例](docs/images/13-access-check.png)
+エージェントのデプロイが完了すると、`dupgt-freehand` の行に `Done` と表示されます。
+
+![azd deploy で dupgt-freehand のステータスが Done になった例](docs/images/13-access-check.png)
 
 最後に **`Status` が `active`** と表示されたら、手順 7 に進みます。
 
