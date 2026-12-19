@@ -1,6 +1,17 @@
 # 本の評価から映画を薦める AI エージェント
 
-[推薦モデル DUPGT-CDR](https://github.com/isdlyusukeshimizu/DUPGT-CDR) を MCP ツールとして公開し、[Freehand](https://github.com/microsoft/FreeHand) から呼び出すサンプルです。Microsoft Foundry の Hosted Agent に「1本目はもう観ました」と伝えると、直前の回答から映画を特定し、その作品を除いて再推薦します。
+Microsoft Foundry の Hosted Agent を使った映画推薦のサンプルです。読者 ID を伝えると、本の評価履歴をもとに映画を薦めます。「1本目はもう観ました」と続けると、直前の回答からその作品を特定し、候補から除いて再推薦します。
+
+Foundry Models の LLM が会話から推薦条件を読み取ります。[Freehand](https://github.com/microsoft/FreeHand) は MCP 経由で [推薦モデル DUPGT-CDR](https://github.com/isdlyusukeshimizu/DUPGT-CDR) を呼び出し、映画ごとの予測評価を取得します。
+
+![Playground からの依頼を Foundry Agent Service が受け取り、Hosted Agent 内の Python アプリが会話を Freehand に渡す。Freehand は Foundry Models の LLM とやり取りし、MCP サーバー経由で DUPGT-CDR を呼び出す](docs/images/00-architecture.png)
+
+<details>
+<summary>Playground での会話例を見る</summary>
+
+![初回の推薦で1位だった『第七軌道の夜明け』を視聴済みと伝えると、再推薦では『深宇宙の郵便船』が1位になり、『日曜だけの喫茶店』が2位に入る](docs/images/16-playground-chat.png)
+
+</details>
 
 架空の読者と作品のデータ、デモ用の学習済みモデルを同梱しています。再学習や手動での MCP 登録は不要です。
 
@@ -151,9 +162,17 @@ python3 rebuild.py up
 
 ![azd deploy で dupgt-freehand のステータスが Done になった例](docs/images/13-access-check.png)
 
-最後に **`Status` が `active`** と表示されたら、手順 7 に進みます。
+`up` の最後に表示される一覧で、**`Status` が `active`** になっていることを確認します。
 
 ![デプロイした dupgt-freehand の Status が active になった例](docs/images/14-agent-active.png)
+
+<a name="playground-url"></a>
+
+同じ一覧の下部にある **`Playground URL`** が、ブラウザーでエージェントと会話するためのリンクです。`Endpoint (responses)` の1行上にあります。
+
+![ターミナルの出力で、Endpoint (responses) のすぐ上にある Playground URL の行を赤枠で示した例](docs/images/14-playground-url.png)
+
+見逃した場合は、デプロイしたディレクトリで `python3 rebuild.py show` を実行すると、同じ一覧を再表示できます。
 
 ### 7. エージェントが `active` になったら動作を確認する
 
@@ -169,7 +188,7 @@ Azure 上のエージェントに映画を2本薦めてもらい、続けて「1
 
 ## Playground で試す
 
-`up` の最後に表示される Playground URL を開き、同じ会話で次のメッセージを順に送ります。
+[手順 6 の `Playground URL`](#playground-url) をブラウザーで開き、同じ会話で次のメッセージを順に送ります。
 
 ### 映画を2本推薦してもらう
 
