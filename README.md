@@ -7,7 +7,7 @@
 ## 必要なもの
 
 - Git、Bash、Python 3.10 以上。検証環境は Windows の WSL 2（Ubuntu）です。
-- Docker と Buildx。作業するターミナルから `linux/amd64` のイメージをビルド・実行できること。
+- Docker Desktop（Buildx 同梱）など、作業するターミナルから `docker buildx` が使え、`linux/amd64` のイメージをビルド・実行できる環境。
 - Azure CLI 2.80 以上、Azure Developer CLI（azd）1.37 以上、azd 拡張の `azure.ai.agents` 1.4.0 以上と `azure.ai.projects` 1.1.4 以上。拡張が未導入の場合は `azd ext install microsoft.foundry` を実行します。
 - Azure パブリッククラウドのサブスクリプション。East US 2 で Hosted Agent と `gpt-5.4-mini`（Global Standard、容量 10）を利用でき、リソースグループの新規作成、リソースのデプロイ、対象リソースへのロール割り当てができること。Contributor 単独ではロールを割り当てられません。[Hosted Agent に必要な権限](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-permissions)
 
