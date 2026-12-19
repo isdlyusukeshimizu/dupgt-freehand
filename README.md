@@ -24,13 +24,49 @@ cd dupgt-freehand
 
 ## Azure にデプロイする
 
+### 1. Azure CLI（`az`）でログインする
+
+このサンプルでは、Azure CLI（`az`）でデプロイ先を選び、Azure Developer CLI（`azd`）でリソースの作成とデプロイを行います。**どちらも同じ Azure アカウントでログインしてください。**
+
 ```bash
 az login
+```
+
+ブラウザーに「Pick an account」が表示されたら、検証用のサブスクリプションを利用できるアカウントを選びます。
+
+<img src="docs/images/01-az-account.png" width="280" alt="az login で開く Microsoft Azure のアカウント選択画面">
+
+### 2. ターミナルでサブスクリプションを選ぶ
+
+一覧が表示されたら、`*` が付いた行を確認します。そのサブスクリプションを使う場合は **Enter** を押します。別のものを使う場合は、左端の番号を入力して **Enter** を押してください。
+
+![サブスクリプションの選択画面。例では 1 番に既定の選択を示すアスタリスクが付いている](docs/images/02-az-subscription.png)
+
+選択済みなら手順 3 に進みます。選択先を変更する場合だけ、次の `<使用するサブスクリプション ID>` を実際の ID に置き換えて実行してください。
+
+```bash
 az account set --subscription "<使用するサブスクリプション ID>"
+```
+
+### 3. Azure Developer CLI（`azd`）でログインする
+
+`az` で選んだサブスクリプションのテナント ID を使って、`azd` にもログインします。
+
+```bash
 azd auth login --tenant-id "$(az account show --query tenantId -o tsv)"
 ```
 
-両方の CLI で同じユーザーを選択します。次のコマンドは上から順に、結果を確認しながら実行してください。
+ここで再び「Pick an account」が表示されても正常です。今度は `azd` のログイン画面です。**手順 1 と同じアカウント**を選びます。
+
+<img src="docs/images/03-azd-account.png" width="280" alt="azd auth login で再び表示されるアカウント選択画面">
+
+ターミナルに `Logged in to Azure as ...` と表示され、アカウントが合っていればログイン完了です。画像の黄色いメッセージは、`az` の出力形式の変更と `azd` の更新のお知らせです。
+
+![azd のログイン成功を示す Logged in to Azure as の表示例](docs/images/04-azd-signed-in.png)
+
+### 4. デプロイして動作を確認する
+
+次のコマンドは上から順に、結果を確認しながら実行してください。
 
 | コマンド | 確認すること |
 |---|---|
